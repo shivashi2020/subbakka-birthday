@@ -178,7 +178,7 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
 </style>
 </head>
 <body>
-<button type="button" id="musicToggle" class="music-toggle" aria-pressed="false" aria-label="Turn birthday music on">♫ Music off</button>
+<button type="button" id="musicToggle" class="music-toggle" aria-pressed="true" aria-label="Turn birthday music off">♫ Music on</button>
 <div class="sparkle-field" id="sparkles" aria-hidden="true"></div>
 <div class="balloon-layer" id="balloons" aria-hidden="true"></div>
 <main>
@@ -272,32 +272,42 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
 
 <script>
 const enc = new TextDecoder();
-// A soft, original instrumental made with Web Audio (no external audio file).
-// Browsers require a tap before sound can begin; the reader can mute it anytime.
+// A brighter, gentle birthday instrumental made with Web Audio (no external file).
+// iPhone Safari starts audio on the first user tap, then it continues by default.
 let audioCtx=null, musicOn=false, musicTimer=null, musicStep=0, masterGain=null;
 const musicToggle=document.getElementById('musicToggle');
-const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
+// A light, upbeat major-key melody with a soft arpeggiated accompaniment.
+const melody=[659.25,783.99,880,783.99,659.25,587.33,659.25,783.99,
+              698.46,880,987.77,880,783.99,698.46,659.25,587.33,
+              659.25,783.99,880,1046.5,987.77,880,783.99,659.25,
+              698.46,783.99,880,783.99,698.46,659.25,587.33,659.25];
+const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
 function tone(freq,when,duration,volume,type='sine'){
   if(!audioCtx||!masterGain)return;
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
   osc.type=type;osc.frequency.setValueAtTime(freq,when);
-  gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.06);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(gain);gain.connect(masterGain);osc.start(when);osc.stop(when+duration+.03);
+  gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(gain);gain.connect(masterGain);osc.start(when);osc.stop(when+duration+.025);
 }
 function musicTick(){
   if(!musicOn||!audioCtx)return;
-  const now=audioCtx.currentTime+.04, i=musicStep%melody.length;
-  tone(melody[i],now,1.25,.027,'sine');
-  if(i%4===0)tone(melody[i]/2,now,.95,.018,'triangle');
-  if(i%4===2)tone(melody[i]*1.5,now+.12,.72,.009,'sine');
-  musicStep++;musicTimer=setTimeout(musicTick,720);
+  const now=audioCtx.currentTime+.025, i=musicStep%melody.length;
+  tone(melody[i],now,.34,.045,'triangle');
+  // Quiet bass pulse and soft chord notes give the tune a fuller, happier feel.
+  if(i%4===0){
+    const chord=chords[Math.floor(i/4)%chords.length];
+    tone(chord[0]/2,now,.72,.025,'sine');
+    chord.forEach((f,j)=>tone(f,now+.015+j*.018,.52,.009,'sine'));
+  }
+  if(i%2===1)tone(melody[i]*2,now+.09,.18,.008,'sine');
+  musicStep++;musicTimer=setTimeout(musicTick,390);
 }
 async function startMusic(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(audioCtx.destination)}
     await audioCtx.resume();musicOn=true;
-    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(.72,audioCtx.currentTime,.8);
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(.34,audioCtx.currentTime,.65);
     clearTimeout(musicTimer);musicTick();musicToggle.textContent='♫ Music on';musicToggle.setAttribute('aria-pressed','true');musicToggle.setAttribute('aria-label','Turn birthday music off');
   }catch(e){musicToggle.textContent='♫ Music unavailable'}
 }
