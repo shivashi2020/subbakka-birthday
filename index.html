@@ -170,9 +170,15 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
 }
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.balloon{display:none}}
+
+/* Gentle birthday soundtrack control */
+.music-toggle{position:fixed;right:14px;top:14px;z-index:20;background:rgba(255,250,246,.94);color:#80585a;border:1px solid #ead8d0;padding:10px 14px;min-height:42px;font-size:13px;box-shadow:0 5px 18px #6a473018;backdrop-filter:blur(8px)}
+.music-toggle[aria-pressed="true"]{background:#b87578;color:#fffaf6}
+@media(max-width:480px){.music-toggle{top:10px;right:10px;padding:9px 12px;font-size:12px}}
 </style>
 </head>
 <body>
+<button type="button" id="musicToggle" class="music-toggle" aria-pressed="false" aria-label="Turn birthday music on">♫ Music off</button>
 <div class="sparkle-field" id="sparkles" aria-hidden="true"></div>
 <div class="balloon-layer" id="balloons" aria-hidden="true"></div>
 <main>
@@ -266,6 +272,48 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
 
 <script>
 const enc = new TextDecoder();
+// A soft, original instrumental made with Web Audio (no external audio file).
+// Browsers require a tap before sound can begin; the reader can mute it anytime.
+let audioCtx=null, musicOn=false, musicTimer=null, musicStep=0, masterGain=null;
+const musicToggle=document.getElementById('musicToggle');
+const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];
+function tone(freq,when,duration,volume,type='sine'){
+  if(!audioCtx||!masterGain)return;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.06);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(gain);gain.connect(masterGain);osc.start(when);osc.stop(when+duration+.03);
+}
+function musicTick(){
+  if(!musicOn||!audioCtx)return;
+  const now=audioCtx.currentTime+.04, i=musicStep%melody.length;
+  tone(melody[i],now,1.25,.027,'sine');
+  if(i%4===0)tone(melody[i]/2,now,.95,.018,'triangle');
+  if(i%4===2)tone(melody[i]*1.5,now+.12,.72,.009,'sine');
+  musicStep++;musicTimer=setTimeout(musicTick,720);
+}
+async function startMusic(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(audioCtx.destination)}
+    await audioCtx.resume();musicOn=true;
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(.72,audioCtx.currentTime,.8);
+    clearTimeout(musicTimer);musicTick();musicToggle.textContent='♫ Music on';musicToggle.setAttribute('aria-pressed','true');musicToggle.setAttribute('aria-label','Turn birthday music off');
+  }catch(e){musicToggle.textContent='♫ Music unavailable'}
+}
+function stopMusic(){
+  musicOn=false;clearTimeout(musicTimer);
+  if(audioCtx&&masterGain){masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.18)}
+  musicToggle.textContent='♫ Music off';musicToggle.setAttribute('aria-pressed','false');musicToggle.setAttribute('aria-label','Turn birthday music on');
+}
+function playChime(kind='sparkle'){
+  if(!musicOn||!audioCtx)return;
+  const now=audioCtx.currentTime+.015;
+  const sets={candle:[1046.5,1318.5,1568],cake:[659.25,783.99,1046.5,1318.5],sparkle:[1318.5,1760,2093]};
+  (sets[kind]||sets.sparkle).forEach((f,i)=>tone(f,now+i*.085,.62,.035,'sine'));
+}
+musicToggle.addEventListener('click',()=>musicOn?stopMusic():startMusic());
+
 const openBtn=document.getElementById('open'), pass=document.getElementById('password'), errorBox=document.getElementById('error');
 function makeSparkles(){
   const field=document.getElementById('sparkles');
@@ -321,6 +369,7 @@ function showGift(g){
   document.getElementById('lock').classList.add('hidden');document.getElementById('content').classList.remove('hidden');
 }
 function openNote(n,button){
+  playChime('sparkle');
   document.querySelectorAll('.note-button.opened').forEach(b=>{if(b!==button)b.classList.remove('opened')});
   if(button){
     button.classList.add('opened');
@@ -351,13 +400,15 @@ function begin(){
 document.getElementById('giftButton').addEventListener('click',begin);
 document.getElementById('beginStory').addEventListener('click',begin);
 document.getElementById('lightCandles').addEventListener('click',()=>{
+  playChime('candle');
   const area=document.getElementById('candleArea');area.classList.add('lit');
   document.getElementById('candleMessage').textContent='All five little lights are glowing just for you. Make a wish! ♡';
   const r=area.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+12,16);
   document.getElementById('lightCandles').textContent='Your birthday wish is glowing ♡';
 });
-document.getElementById('magicButton').addEventListener('click',sprinkleFromButton);
+document.getElementById('magicButton').addEventListener('click',()=>{playChime('sparkle');sprinkleFromButton()});
 document.getElementById('cutCake').addEventListener('click',()=>{
+  playChime('cake');
   const scene=document.getElementById('cakeScene');
   if(scene.classList.contains('cut'))return;
   scene.classList.add('cut');
@@ -377,6 +428,7 @@ document.addEventListener('click',e=>{
   }
 });
 openBtn.addEventListener('click',async()=>{
+  if(!musicOn) startMusic();
   errorBox.textContent='';
   if(!pass.value){errorBox.textContent='Please enter the password.';return}
   openBtn.disabled=true;openBtn.textContent='Unlocking…';
