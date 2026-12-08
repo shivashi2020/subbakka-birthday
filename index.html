@@ -322,11 +322,23 @@ function showGift(g){
 }
 function openNote(n,button){
   document.querySelectorAll('.note-button.opened').forEach(b=>{if(b!==button)b.classList.remove('opened')});
-  if(button)button.classList.add('opened');
+  if(button){
+    button.classList.add('opened');
+    // A little burst of birthday magic each time an envelope is opened.
+    const r=button.getBoundingClientRect();
+    burstAt(r.left+r.width/2,r.top+r.height/2,26);
+  }
   document.getElementById('modalTitle').textContent=n.title;
   document.getElementById('modalBody').textContent=n.body;
   const modal=document.getElementById('noteModal'),paper=modal.querySelector('.note-paper');
   modal.classList.remove('hidden');paper.style.animation='none';void paper.offsetWidth;paper.style.animation='';
+  // A softer second shimmer welcomes the note as it unfolds.
+  setTimeout(()=>{
+    if(!modal.classList.contains('hidden')){
+      const r=paper.getBoundingClientRect();
+      burstAt(r.left+r.width/2,r.top+18,14);
+    }
+  },260);
 }
 function closeNote(){document.getElementById('noteModal').classList.add('hidden')}
 document.getElementById('closeNote').addEventListener('click',closeNote);
