@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f1eb">
+<meta name="robots" content="noindex,nofollow">
+<title>A little something for Subbakka</title>
+<style>
+:root{--paper:#f7f1eb;--ink:#493d38;--muted:#8b7770;--rose:#b87978;--line:#e7d8d0;--white:#fffdfa}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+main{width:min(100% - 28px,720px);margin:0 auto;padding:42px 0 calc(50px + env(safe-area-inset-bottom))}
+.kicker{font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);text-align:center}
+h1{font-weight:400;font-size:clamp(36px,9vw,62px);line-height:1.08;text-align:center;margin:14px 0}
+.sub{font:15px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);text-align:center}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:24px;margin:24px 0;box-shadow:0 12px 34px #6a47300b}
+label{display:block;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);margin:0 0 8px}
+input,button{font:16px -apple-system,BlinkMacSystemFont,sans-serif}
+input{width:100%;padding:15px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font-size:16px}
+button{border:0;border-radius:999px;background:var(--rose);color:white;padding:15px 22px;min-height:50px;width:100%;cursor:pointer;margin-top:12px}
+button.secondary{background:#eee3dc;color:var(--ink)}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.error{font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#a33;text-align:center;min-height:20px;margin-top:10px}
+.letter{font-size:19px;line-height:1.85;white-space:pre-wrap}
+.section-title{text-align:center;font-size:30px;font-weight:400;margin:8px 0 18px}
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#eee}
+.memory{padding:16px;border:1px solid var(--line);border-radius:15px;margin:12px 0;background:#fffaf6}
+.memory h3{font-size:20px;font-weight:400;margin:0 0 8px}
+.memory p{font:15px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;margin:0;color:#6d5a53;white-space:pre-wrap}
+.footer{text-align:center;font:12px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;color:#9b8981;margin-top:38px}
+#content{animation:fade .7s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(min-width:600px){.panel{padding:34px}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">A small birthday surprise · December 12</div>
+  <h1>For Subbakka<span style="color:var(--rose)"> ♡</span></h1>
+  <p class="sub">ಒಂದು ಪುಟ್ಟ ಸರ್ಪ್ರೈಸ್ · A little surprise, made with love and friendship.</p>
+
+  <section id="lock" class="panel">
+    <h2 class="section-title">A little secret</h2>
+    <p class="sub" style="margin:0 0 20px">ಈ ಪುಟ್ಟ ನೆನಪುಗಳ ಪೆಟ್ಟಿಗೆಯನ್ನು ತೆರೆಯಲು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.<br>Enter the password to open your little box of memories.</p>
+    <label for="password">Password / ಪಾಸ್‌ವರ್ಡ್</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Enter your secret password">
+    <button id="open">Open your surprise ♡</button>
+    <div id="error" class="error" role="status"></div>
+  </section>
+
+  <section id="content" class="hidden">
+    <div class="panel" style="text-align:center">
+      <div class="kicker">Happy Birthday · ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು</div>
+      <h1 style="font-size:clamp(34px,8vw,54px)">ನಗುತಿರು, ಸಂತೋಷವಾಗಿರು</h1>
+      <p class="sub">May your days be gentle, bright and full of reasons to smile.</p>
+    </div>
+    <section id="letterBox" class="panel hidden">
+      <h2 class="section-title">A letter for you · ನಿನಗೊಂದು ಪತ್ರ</h2>
+      <div id="letter" class="letter"></div>
+    </section>
+    <section id="photosBox" class="panel hidden">
+      <h2 class="section-title">Little moments · ಪುಟ್ಟ ನೆನಪುಗಳು</h2>
+      <div id="photos" class="photo-grid"></div>
+    </section>
+    <section id="notesBox" class="panel hidden">
+      <h2 class="section-title">Open when… · ಯಾವಾಗ ಬೇಕೋ ಆಗ ತೆರೆಯಿರಿ</h2>
+      <div id="notes"></div>
+    </section>
+    <section class="panel" style="text-align:center">
+      <div class="kicker">One last thing</div>
+      <h2 class="section-title">ನಿನ್ನ ನಗು ಹೀಗೆಯೇ ಇರಲಿ ♡</h2>
+      <p class="sub">Wishing you a year filled with peace, laughter, good health and beautiful little surprises.</p>
+      <p style="font-size:22px;color:var(--rose);margin-bottom:0">ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು, Subbakka!</p>
+    </section>
+    <p class="footer">Made especially for you · ನಿನ್ನ ಆತ್ಮೀಯ ಗೆಳೆಯನಿಂದ</p>
+  </section>
+  <p class="footer">A private little page, created just for this day.</p>
+</main>
+<script>
+const enc = new TextDecoder();
+const openBtn=document.getElementById('open'), pass=document.getElementById('password'), errorBox=document.getElementById('error');
+async function decryptGift(password, payload){
+  const salt=Uint8Array.from(atob(payload.salt),c=>c.charCodeAt(0));
+  const iv=Uint8Array.from(atob(payload.iv),c=>c.charCodeAt(0));
+  const raw=new TextEncoder().encode(password);
+  const material=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const data=Uint8Array.from(atob(payload.ciphertext),c=>c.charCodeAt(0));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
+  return JSON.parse(enc.decode(plain));
+}
+function showGift(g){
+  const letter=document.getElementById('letter'), lb=document.getElementById('letterBox');
+  if(g.letter){letter.textContent=g.letter;lb.classList.remove('hidden')}
+  if(g.photos?.length){const box=document.getElementById('photosBox'),grid=document.getElementById('photos');g.photos.forEach(p=>{const img=document.createElement('img');img.src=p.data;img.alt=p.caption||'A shared memory';grid.appendChild(img);});box.classList.remove('hidden')}
+  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach(n=>{const card=document.createElement('article');card.className='memory';const h=document.createElement('h3');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;card.append(h,p);list.appendChild(card)});box.classList.remove('hidden')}
+  document.getElementById('lock').classList.add('hidden');document.getElementById('content').classList.remove('hidden');
+}
+openBtn.addEventListener('click',async()=>{
+  errorBox.textContent='';
+  if(!pass.value){errorBox.textContent='Please enter the password.';return}
+  openBtn.disabled=true;openBtn.textContent='Opening…';
+  try{
+    const r=await fetch('./gift.enc',{cache:'no-store'});
+    if(!r.ok) throw new Error('missing');
+    const payload=await r.json();
+    const gift=await decryptGift(pass.value,payload);
+    showGift(gift);
+  }catch(e){errorBox.textContent='That password did not open the surprise. Please check it and try again.'}
+  finally{openBtn.disabled=false;openBtn.textContent='Open your surprise ♡'}
+});
+pass.addEventListener('keydown',e=>{if(e.key==='Enter')openBtn.click()});
+</script>
+</body></html>
