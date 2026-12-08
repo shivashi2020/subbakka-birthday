@@ -60,12 +60,28 @@ main{position:relative;z-index:1}
 .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .photo-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:15px;background:#eee;box-shadow:0 6px 16px #5b403014}
 .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.note-button{background:linear-gradient(145deg,#fffdf9,#f4e4dc);border:1px solid var(--line);color:var(--ink);border-radius:17px;min-height:142px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px #79594b0b;transition:transform .2s,box-shadow .2s}
+.note-button{position:relative;overflow:visible;background:transparent;border:0;color:var(--ink);border-radius:17px;min-height:174px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:9px;box-shadow:none;transition:transform .25s}
+.note-button:active{transform:scale(.96)}
+.envelope{position:relative;width:min(100%,142px);height:92px;margin:auto auto 4px;background:linear-gradient(145deg,#f1d9cf,#e5c2b6);border:1px solid #d8b3a8;border-radius:8px;box-shadow:0 9px 18px #79594b18;perspective:500px}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(32deg,transparent 49%,#d8b5aa 50%,transparent 51%),linear-gradient(-32deg,transparent 49%,#d8b5aa 50%,transparent 51%);border-radius:8px;z-index:2;pointer-events:none}
+.envelope-flap{position:absolute;z-index:3;left:0;top:0;width:100%;height:58%;background:linear-gradient(145deg,#e4bfb5,#d7a9a0);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .65s cubic-bezier(.2,.75,.2,1);backface-visibility:hidden}
+.envelope-seal{position:absolute;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%);width:27px;height:27px;border-radius:50%;background:#b87578;color:#fff8f2;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 6px #70404435;transition:opacity .3s,transform .4s}
+.envelope-letter{position:absolute;z-index:1;left:10%;bottom:7px;width:80%;height:70px;border-radius:4px 4px 2px 2px;background:#fffaf4;box-shadow:0 2px 7px #79594b15;transition:transform .7s cubic-bezier(.2,.75,.2,1);display:grid;place-items:center;color:#b87578;font-size:21px}
+.note-button.opened .envelope-flap{transform:rotateX(180deg);z-index:0}
+.note-button.opened .envelope-seal{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+.note-button.opened .envelope-letter{transform:translateY(-37px)}
+.note-button.opened .envelope{box-shadow:0 14px 24px #79594b25}
+.note-button .note-title{font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center;max-width:170px}
+.note-button .note-icon{display:none}
 .note-button:active{transform:scale(.97)}
 .note-icon{font-size:29px}
 .note-title{font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center}
 .note-modal{position:fixed;inset:0;background:#2d201db8;display:grid;place-items:center;padding:20px;z-index:10}
-.note-paper{width:min(100%,440px);max-height:85vh;overflow:auto;background:#fffaf5;border-radius:22px;padding:28px 23px;box-shadow:0 25px 80px #0004;animation:rise .35s ease}
+.note-paper{position:relative;width:min(100%,440px);max-height:85vh;overflow:auto;background:linear-gradient(160deg,#fffdf9,#fff6ee);border:1px solid #ead8d0;border-radius:7px 7px 22px 22px;padding:34px 25px 27px;box-shadow:0 25px 80px #0004;animation:letterUnfold .75s cubic-bezier(.2,.75,.2,1) both;transform-origin:top center}
+.note-paper:before{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:repeating-linear-gradient(90deg,#d99a98 0 10px,#f2d9ca 10px 20px);opacity:.75}
+@keyframes letterUnfold{0%{opacity:0;transform:perspective(800px) rotateX(-75deg) translateY(-25px);clip-path:inset(0 0 88% 0)}65%{opacity:1;clip-path:inset(0 0 0 0)}100%{transform:perspective(800px) rotateX(0) translateY(0);clip-path:inset(0 0 0 0)}}
+.note-paper p{animation:lineReveal .65s .35s both}
+@keyframes lineReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .note-paper h3{text-align:center;font-weight:400;font-size:25px;margin:0 0 15px}
 .note-paper p{font:16px/1.85 -apple-system,BlinkMacSystemFont,sans-serif;color:#6d5952;white-space:pre-wrap}
 .note-paper button{display:block;width:100%;margin-top:20px}
@@ -179,10 +195,17 @@ function showGift(g){
   const letter=document.getElementById('letter'), lb=document.getElementById('letterBox');
   if(g.letter){letter.textContent=g.letter;lb.classList.remove('hidden')}
   if(g.photos?.length){const box=document.getElementById('photosBox'),grid=document.getElementById('photos');g.photos.forEach(p=>{const img=document.createElement('img');img.src=p.data;img.alt=p.caption||'A shared memory';grid.appendChild(img);});box.classList.remove('hidden')}
-  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach((n,i)=>{const b=document.createElement('button');b.className='note-button';const icon=document.createElement('span');icon.className='note-icon';icon.textContent=['😊','❤️','🎶','🏔️','🌻'][i%5];const title=document.createElement('span');title.className='note-title';title.textContent=n.title;b.append(icon,title);b.addEventListener('click',()=>openNote(n));list.appendChild(b)});box.classList.remove('hidden')}
+  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach((n,i)=>{const b=document.createElement('button');b.className='note-button';const icon=document.createElement('span');icon.className='note-icon';icon.textContent=['😊','❤️','🎶','🏔️','🌻'][i%5];const title=document.createElement('span');title.className='note-title';title.textContent=n.title;b.append(icon,title);b.innerHTML='<span class="envelope" aria-hidden="true"><span class="envelope-letter">✧</span><span class="envelope-flap"></span><span class="envelope-seal">♡</span></span><span class="note-title"></span>';b.querySelector('.note-title').textContent=n.title;b.addEventListener('click',()=>openNote(n,b));list.appendChild(b)});box.classList.remove('hidden')}
   document.getElementById('lock').classList.add('hidden');document.getElementById('content').classList.remove('hidden');
 }
-function openNote(n){document.getElementById('modalTitle').textContent=n.title;document.getElementById('modalBody').textContent=n.body;document.getElementById('noteModal').classList.remove('hidden')}
+function openNote(n,button){
+  document.querySelectorAll('.note-button.opened').forEach(b=>{if(b!==button)b.classList.remove('opened')});
+  if(button)button.classList.add('opened');
+  document.getElementById('modalTitle').textContent=n.title;
+  document.getElementById('modalBody').textContent=n.body;
+  const modal=document.getElementById('noteModal'),paper=modal.querySelector('.note-paper');
+  modal.classList.remove('hidden');paper.style.animation='none';void paper.offsetWidth;paper.style.animation='';
+}
 function closeNote(){document.getElementById('noteModal').classList.add('hidden')}
 document.getElementById('closeNote').addEventListener('click',closeNote);
 document.getElementById('noteModal').addEventListener('click',e=>{if(e.target.id==='noteModal')closeNote()});
