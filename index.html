@@ -3,83 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f1eb">
+<meta name="theme-color" content="#f8f0e9">
 <meta name="robots" content="noindex,nofollow">
 <title>A little something for Subbakka</title>
 <style>
-:root{--paper:#f7f1eb;--ink:#493d38;--muted:#8b7770;--rose:#b87978;--line:#e7d8d0;--white:#fffdfa}
-*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
-main{width:min(100% - 28px,720px);margin:0 auto;padding:42px 0 calc(50px + env(safe-area-inset-bottom))}
-.kicker{font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);text-align:center}
-h1{font-weight:400;font-size:clamp(36px,9vw,62px);line-height:1.08;text-align:center;margin:14px 0}
-.sub{font:15px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);text-align:center}
-.panel{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:24px;margin:24px 0;box-shadow:0 12px 34px #6a47300b}
+:root{--paper:#f8f0e9;--ink:#493a35;--muted:#8d7770;--rose:#b87578;--rose2:#d99a98;--line:#ead8d0;--cream:#fffaf6;--gold:#c89d63}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fffaf5 0%,var(--paper) 62%);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow-x:hidden}
+main{width:min(100% - 28px,760px);margin:auto;padding:34px 0 calc(55px + env(safe-area-inset-bottom))}
+.kicker{font:11px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);text-align:center}
+h1{font-weight:400;font-size:clamp(37px,9vw,62px);line-height:1.08;text-align:center;margin:12px 0}
+.sub{font:15px/1.75 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);text-align:center}
+.panel{background:rgba(255,250,246,.92);border:1px solid var(--line);border-radius:24px;padding:24px;margin:22px 0;box-shadow:0 15px 42px #6a47300c}
 label{display:block;font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);margin:0 0 8px}
 input,button{font:16px -apple-system,BlinkMacSystemFont,sans-serif}
-input{width:100%;padding:15px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font-size:16px}
-button{border:0;border-radius:999px;background:var(--rose);color:white;padding:15px 22px;min-height:50px;width:100%;cursor:pointer;margin-top:12px}
-button.secondary{background:#eee3dc;color:var(--ink)}
-button:disabled{opacity:.5}
+input{width:100%;padding:15px;border:1px solid var(--line);border-radius:13px;background:white;color:var(--ink)}
+button{border:0;border-radius:999px;background:var(--rose);color:white;padding:14px 22px;min-height:49px;cursor:pointer}
+button:disabled{opacity:.55}
+.primary{width:100%;margin-top:12px}
+.secondary{background:#f0e4dd;color:var(--ink)}
 .hidden{display:none!important}
 .error{font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#a33;text-align:center;min-height:20px;margin-top:10px}
-.letter{font-size:19px;line-height:1.85;white-space:pre-wrap}
-.section-title{text-align:center;font-size:30px;font-weight:400;margin:8px 0 18px}
+.section-title{text-align:center;font-size:clamp(25px,6vw,32px);font-weight:400;margin:6px 0 18px}
+.footer{text-align:center;font:12px/1.8 -apple-system,BlinkMacSystemFont,sans-serif;color:#a18e86;margin:34px 0 0}
+#content{animation:fadeIn .8s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* floating sparkle field */
+.sparkle-field{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sparkle{position:absolute;color:#c99c68;opacity:0;animation:twinkle var(--dur,3s) ease-in-out infinite;animation-delay:var(--delay,0s);font-size:var(--size,14px);text-shadow:0 0 12px #e9c99c}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.45) rotate(0)}45%{opacity:.85;transform:scale(1.15) rotate(35deg)}}
+main{position:relative;z-index:1}
+/* password card */
+.lock-card{text-align:center}
+.lock-icon{font-size:38px;margin-bottom:8px}
+/* story invitation */
+.story-intro{text-align:center;padding:28px 18px 32px}
+.story-stage{min-height:285px;display:grid;place-items:center;position:relative;margin:8px auto 0;max-width:420px}
+.glow{position:absolute;width:210px;height:210px;border-radius:50%;background:#f4d9c8;filter:blur(30px);opacity:.55;animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.16);opacity:.85}}
+.gift-button{position:relative;background:transparent;padding:0;width:230px;height:210px;min-height:0;border-radius:0;display:grid;place-items:center}
+.gift-box{position:absolute;bottom:28px;width:154px;height:105px;border-radius:8px 8px 15px 15px;background:linear-gradient(135deg,#c47e82,#a85e68);box-shadow:0 18px 28px #88545a35;transition:transform .7s ease}
+.gift-box:before{content:"";position:absolute;left:0;right:0;top:-16px;height:26px;border-radius:7px;background:linear-gradient(135deg,#d99a98,#bd747b)}
+.gift-box:after{content:"";position:absolute;left:66px;top:-15px;width:22px;height:120px;background:#f1d7b2;opacity:.95}
+.ribbon{position:absolute;top:31px;left:94px;width:42px;height:28px;border:8px solid #f1d7b2;border-radius:50% 50% 8px 50%;transform:rotate(22deg);z-index:2}
+.ribbon:after{content:"";position:absolute;width:42px;height:28px;border:8px solid #f1d7b2;border-radius:50% 50% 50% 8px;left:13px;top:-9px;transform:rotate(-45deg)}
+.gift-lid{position:absolute;bottom:132px;width:174px;height:34px;border-radius:8px;background:linear-gradient(135deg,#d99a98,#b96d76);box-shadow:0 8px 12px #88545a22;transform-origin:15% 90%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.gift-lid:after{content:"";position:absolute;left:77px;top:0;width:20px;height:34px;background:#f1d7b2}
+.gift-button.opened .gift-lid{transform:translate(-32px,-72px) rotate(-28deg)}
+.gift-button.opened .gift-box{transform:translateY(8px) scale(.97)}
+.gift-hint{position:absolute;bottom:0;left:0;right:0;font:12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
+.story-button{max-width:290px;margin:4px auto 0;display:block}
+.story-step{animation:rise .65s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.letter{font-size:18px;line-height:1.9;white-space:pre-wrap}
+.letter-heading{text-align:center;font-size:27px;font-weight:400;margin:0 0 20px}
 .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.photo-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#eee}
-.memory{padding:16px;border:1px solid var(--line);border-radius:15px;margin:12px 0;background:#fffaf6}
-.memory h3{font-size:20px;font-weight:400;margin:0 0 8px}
-.memory p{font:15px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;margin:0;color:#6d5a53;white-space:pre-wrap}
-.footer{text-align:center;font:12px/1.7 -apple-system,BlinkMacSystemFont,sans-serif;color:#9b8981;margin-top:38px}
-#content{animation:fade .7s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(min-width:600px){.panel{padding:34px}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.photo-grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:15px;background:#eee;box-shadow:0 6px 16px #5b403014}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.note-button{background:linear-gradient(145deg,#fffdf9,#f4e4dc);border:1px solid var(--line);color:var(--ink);border-radius:17px;min-height:142px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px #79594b0b;transition:transform .2s,box-shadow .2s}
+.note-button:active{transform:scale(.97)}
+.note-icon{font-size:29px}
+.note-title{font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;text-align:center}
+.note-modal{position:fixed;inset:0;background:#2d201db8;display:grid;place-items:center;padding:20px;z-index:10}
+.note-paper{width:min(100%,440px);max-height:85vh;overflow:auto;background:#fffaf5;border-radius:22px;padding:28px 23px;box-shadow:0 25px 80px #0004;animation:rise .35s ease}
+.note-paper h3{text-align:center;font-weight:400;font-size:25px;margin:0 0 15px}
+.note-paper p{font:16px/1.85 -apple-system,BlinkMacSystemFont,sans-serif;color:#6d5952;white-space:pre-wrap}
+.note-paper button{display:block;width:100%;margin-top:20px}
+.end-card{text-align:center}
+@media(min-width:600px){.panel{padding:34px}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.notes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div class="sparkle-field" id="sparkles" aria-hidden="true"></div>
 <main>
   <div class="kicker">A small birthday surprise · December 12</div>
   <h1>For Subbakka<span style="color:var(--rose)"> ♡</span></h1>
-  <p class="sub">ಒಂದು ಪುಟ್ಟ ಸರ್ಪ್ರೈಸ್ · A little surprise, made with love and friendship.</p>
+  <p class="sub">ಒಂದು ಪುಟ್ಟ ಸರ್ಪ್ರೈಸ್ · A little surprise, made with friendship.</p>
 
-  <section id="lock" class="panel">
+  <section id="lock" class="panel lock-card">
+    <div class="lock-icon">✧</div>
     <h2 class="section-title">A little secret</h2>
     <p class="sub" style="margin:0 0 20px">ಈ ಪುಟ್ಟ ನೆನಪುಗಳ ಪೆಟ್ಟಿಗೆಯನ್ನು ತೆರೆಯಲು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.<br>Enter the password to open your little box of memories.</p>
-    <label for="password">Password / ಪಾಸ್‌ವರ್ಡ್</label>
+    <label for="password" style="text-align:left">Password / ಪಾಸ್‌ವರ್ಡ್</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="Enter your secret password">
-    <button id="open">Open your surprise ♡</button>
+    <button id="open" class="primary">Unlock your surprise ♡</button>
     <div id="error" class="error" role="status"></div>
   </section>
 
   <section id="content" class="hidden">
-    <div class="panel" style="text-align:center">
-      <div class="kicker">Happy Birthday · ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು</div>
-      <h1 style="font-size:clamp(34px,8vw,54px)">ನಗುತಿರು, ಸಂತೋಷವಾಗಿರು</h1>
-      <p class="sub">May your days be gentle, bright and full of reasons to smile.</p>
+    <section id="invitation" class="panel story-intro story-step">
+      <div class="kicker">A little something, just for you</div>
+      <h2 class="section-title">Your little story begins here</h2>
+      <p class="sub">ಒಂದು ಪುಟ್ಟ ಉಡುಗೊರೆ… ನಿನಗಾಗಿ.<br>A little gift, made with care and many warm wishes.</p>
+      <div class="story-stage">
+        <div class="glow"></div>
+        <button id="giftButton" class="gift-button" aria-label="Open the birthday gift">
+          <span class="ribbon"></span><span class="gift-box"></span><span class="gift-lid"></span>
+          <span class="gift-hint">✧ Tap the gift to begin ✧</span>
+        </button>
+      </div>
+      <button id="beginStory" class="story-button">Open your little story ♡</button>
+    </section>
+
+    <div id="story" class="hidden">
+      <section class="panel story-step" style="text-align:center">
+        <div class="kicker">Happy Birthday · ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು</div>
+        <h1 style="font-size:clamp(34px,8vw,54px)">ನಗುತಿರು, ಸಂತೋಷವಾಗಿರು</h1>
+        <p class="sub">May your days be gentle, bright and full of reasons to smile.</p>
+      </section>
+      <section id="letterBox" class="panel story-step hidden">
+        <div class="kicker">A few words from a friend</div>
+        <h2 class="letter-heading">A Little Reminder of How Special You Are ❤️</h2>
+        <div id="letter" class="letter"></div>
+      </section>
+      <section id="photosBox" class="panel story-step hidden">
+        <h2 class="section-title">Little moments · ಪುಟ್ಟ ನೆನಪುಗಳು</h2>
+        <div id="photos" class="photo-grid"></div>
+      </section>
+      <section id="notesBox" class="panel story-step hidden">
+        <div class="kicker">For any day you need one</div>
+        <h2 class="section-title">Five little notes, just for you</h2>
+        <p class="sub">Choose an envelope whenever you need a smile, a little courage or a reminder.</p>
+        <div id="notes" class="notes-grid"></div>
+      </section>
+      <section class="panel end-card story-step">
+        <div class="kicker">One last thing</div>
+        <h2 class="section-title">ನಿನ್ನ ನಗು ಹೀಗೆಯೇ ಇರಲಿ ♡</h2>
+        <p class="sub">Wishing you a year filled with peace, laughter, good health and beautiful little surprises.</p>
+        <p style="font-size:22px;color:var(--rose);margin-bottom:0">ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು, Subbakka!</p>
+      </section>
+      <p class="footer">Made especially for you · ನಿನ್ನ ಆತ್ಮೀಯ ಗೆಳೆಯನಿಂದ</p>
     </div>
-    <section id="letterBox" class="panel hidden">
-      <h2 class="section-title">A letter for you · ನಿನಗೊಂದು ಪತ್ರ</h2>
-      <div id="letter" class="letter"></div>
-    </section>
-    <section id="photosBox" class="panel hidden">
-      <h2 class="section-title">Little moments · ಪುಟ್ಟ ನೆನಪುಗಳು</h2>
-      <div id="photos" class="photo-grid"></div>
-    </section>
-    <section id="notesBox" class="panel hidden">
-      <h2 class="section-title">Open when… · ಯಾವಾಗ ಬೇಕೋ ಆಗ ತೆರೆಯಿರಿ</h2>
-      <div id="notes"></div>
-    </section>
-    <section class="panel" style="text-align:center">
-      <div class="kicker">One last thing</div>
-      <h2 class="section-title">ನಿನ್ನ ನಗು ಹೀಗೆಯೇ ಇರಲಿ ♡</h2>
-      <p class="sub">Wishing you a year filled with peace, laughter, good health and beautiful little surprises.</p>
-      <p style="font-size:22px;color:var(--rose);margin-bottom:0">ಹುಟ್ಟುಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು, Subbakka!</p>
-    </section>
-    <p class="footer">Made especially for you · ನಿನ್ನ ಆತ್ಮೀಯ ಗೆಳೆಯನಿಂದ</p>
   </section>
   <p class="footer">A private little page, created just for this day.</p>
 </main>
+
+<div id="noteModal" class="note-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="note-paper">
+    <div class="kicker">A little note for you</div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <button id="closeNote" class="secondary">Close this note ♡</button>
+  </div>
+</div>
+
 <script>
 const enc = new TextDecoder();
 const openBtn=document.getElementById('open'), pass=document.getElementById('password'), errorBox=document.getElementById('error');
+function makeSparkles(){
+  const field=document.getElementById('sparkles');
+  const symbols=['✦','✧','·','♡'];
+  for(let i=0;i<34;i++){
+    const s=document.createElement('span');s.className='sparkle';s.textContent=symbols[i%symbols.length];
+    s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*100)+'%';
+    s.style.setProperty('--delay',(Math.random()*5)+'s');s.style.setProperty('--dur',(2.5+Math.random()*3)+'s');
+    s.style.setProperty('--size',(9+Math.random()*12)+'px');field.appendChild(s);
+  }
+}
+makeSparkles();
+
 async function decryptGift(password, payload){
   const salt=Uint8Array.from(atob(payload.salt),c=>c.charCodeAt(0));
   const iv=Uint8Array.from(atob(payload.iv),c=>c.charCodeAt(0));
@@ -90,17 +173,30 @@ async function decryptGift(password, payload){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
   return JSON.parse(enc.decode(plain));
 }
+let giftData=null;
 function showGift(g){
+  giftData=g;
   const letter=document.getElementById('letter'), lb=document.getElementById('letterBox');
   if(g.letter){letter.textContent=g.letter;lb.classList.remove('hidden')}
   if(g.photos?.length){const box=document.getElementById('photosBox'),grid=document.getElementById('photos');g.photos.forEach(p=>{const img=document.createElement('img');img.src=p.data;img.alt=p.caption||'A shared memory';grid.appendChild(img);});box.classList.remove('hidden')}
-  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach(n=>{const card=document.createElement('article');card.className='memory';const h=document.createElement('h3');h.textContent=n.title;const p=document.createElement('p');p.textContent=n.body;card.append(h,p);list.appendChild(card)});box.classList.remove('hidden')}
+  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach((n,i)=>{const b=document.createElement('button');b.className='note-button';const icon=document.createElement('span');icon.className='note-icon';icon.textContent=['😊','❤️','🎶','🏔️','🌻'][i%5];const title=document.createElement('span');title.className='note-title';title.textContent=n.title;b.append(icon,title);b.addEventListener('click',()=>openNote(n));list.appendChild(b)});box.classList.remove('hidden')}
   document.getElementById('lock').classList.add('hidden');document.getElementById('content').classList.remove('hidden');
 }
+function openNote(n){document.getElementById('modalTitle').textContent=n.title;document.getElementById('modalBody').textContent=n.body;document.getElementById('noteModal').classList.remove('hidden')}
+function closeNote(){document.getElementById('noteModal').classList.add('hidden')}
+document.getElementById('closeNote').addEventListener('click',closeNote);
+document.getElementById('noteModal').addEventListener('click',e=>{if(e.target.id==='noteModal')closeNote()});
+function begin(){
+  const gift=document.getElementById('giftButton');gift.classList.add('opened');
+  document.getElementById('beginStory').disabled=true;document.getElementById('beginStory').textContent='Opening your story…';
+  setTimeout(()=>{document.getElementById('invitation').classList.add('hidden');document.getElementById('story').classList.remove('hidden');document.getElementById('story').scrollIntoView({behavior:'smooth',block:'start'})},850);
+}
+document.getElementById('giftButton').addEventListener('click',begin);
+document.getElementById('beginStory').addEventListener('click',begin);
 openBtn.addEventListener('click',async()=>{
   errorBox.textContent='';
   if(!pass.value){errorBox.textContent='Please enter the password.';return}
-  openBtn.disabled=true;openBtn.textContent='Opening…';
+  openBtn.disabled=true;openBtn.textContent='Unlocking…';
   try{
     const r=await fetch('./gift.enc',{cache:'no-store'});
     if(!r.ok) throw new Error('missing');
@@ -108,8 +204,9 @@ openBtn.addEventListener('click',async()=>{
     const gift=await decryptGift(pass.value,payload);
     showGift(gift);
   }catch(e){errorBox.textContent='That password did not open the surprise. Please check it and try again.'}
-  finally{openBtn.disabled=false;openBtn.textContent='Open your surprise ♡'}
+  finally{openBtn.disabled=false;openBtn.textContent='Unlock your surprise ♡'}
 });
 pass.addEventListener('keydown',e=>{if(e.key==='Enter')openBtn.click()});
 </script>
-</body></html>
+</body>
+</html>
