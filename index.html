@@ -88,6 +88,25 @@ main{position:relative;z-index:1}
 .end-card{text-align:center}
 @media(min-width:600px){.panel{padding:34px}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.notes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* Interactive birthday cake */
+.cake-cutting{margin:24px auto 10px;text-align:center;padding:16px 10px 4px;border-top:1px solid #f0e2d9}
+.cake-scene{position:relative;width:230px;height:142px;margin:0 auto 4px;display:grid;place-items:end center}
+.cake-plate{position:absolute;bottom:12px;width:220px;height:35px;border-radius:50%;background:linear-gradient(#fffaf5,#eadbd1);border:1px solid #e5d2c7;box-shadow:0 8px 14px #72554a12}
+.cake-body{position:absolute;bottom:25px;width:166px;height:76px;border-radius:48% 48% 17px 17px/30% 30% 14px 14px;background:linear-gradient(90deg,#d98f83,#f0b8a4 48%,#cf827b);box-shadow:inset 0 -10px 0 #bd716d,0 8px 12px #8b5c5218;overflow:hidden}
+.cake-body:before{content:"";position:absolute;left:0;right:0;top:0;height:27px;border-radius:50%;background:linear-gradient(180deg,#fff1df,#f5c9b5 90%);border-bottom:3px solid #e5a99b}
+.cake-cream{position:absolute;z-index:2;left:8px;right:8px;top:21px;height:13px;border-radius:50%;background:repeating-radial-gradient(ellipse at 10px 4px,#fff7e9 0 5px,#f4c6b5 6px 9px);}
+.cake-cherry{position:absolute;z-index:3;top:12px;width:12px;height:12px;border-radius:50%;background:#b85f69;box-shadow:inset -2px -2px 0 #8d4655}
+.cake-cherry.one{left:48px}.cake-cherry.two{left:77px;top:7px}.cake-cherry.three{right:48px}
+.cake-slice{position:absolute;z-index:4;right:40px;bottom:26px;width:64px;height:70px;background:linear-gradient(145deg,#f6d4bd 0 22%,#d98f83 23% 82%,#bd716d 83%);clip-path:polygon(0 0,100% 35%,100% 100%,0 100%);transform-origin:90% 90%;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s;filter:drop-shadow(0 5px 4px #76534a22)}
+.cake-knife{position:absolute;z-index:5;right:28px;top:24px;width:82px;height:7px;border-radius:5px;background:linear-gradient(#e9e7e2,#aeb2b5);transform:rotate(-28deg) translateY(-18px);transform-origin:90% 50%;opacity:0;transition:transform .45s ease,opacity .2s}
+.cake-knife:after{content:"";position:absolute;right:-19px;top:-3px;width:24px;height:13px;border-radius:3px 8px 8px 3px;background:#a66c5f}
+.cake-scene.cut .cake-knife{opacity:1;transform:rotate(18deg) translateY(28px)}
+.cake-scene.cut .cake-slice{transform:translate(46px,-10px) rotate(13deg);opacity:.98}
+.cake-scene.cut .cake-body{filter:brightness(1.03)}
+.cake-cutting .sub{font-size:13px;margin:9px auto 2px}
+.cake-cutting .magic-button{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.cake-knife,.cake-slice{transition:none}}
+
 /* Birthday atmosphere: floating balloons, candles and gentle magic */
 .balloon-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .balloon{position:absolute;bottom:-150px;width:34px;height:43px;border-radius:52% 52% 48% 48%;opacity:.52;animation:balloonRise var(--rise,19s) linear infinite;animation-delay:var(--wait,0s);filter:drop-shadow(0 5px 5px #74534a18)}
@@ -195,6 +214,15 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
           <button type="button" id="lightCandles" class="magic-button">Light a little birthday wish 🕯️</button>
           <p class="sub" id="candleMessage" aria-live="polite">Make a wish, Subbakka…</p>
         </div>
+        <div class="cake-cutting">
+          <div class="cake-scene" id="cakeScene" role="img" aria-label="A little pink birthday cake waiting to be cut">
+            <div class="cake-plate"></div>
+            <div class="cake-body"><span class="cake-cream"></span><i class="cake-cherry one"></i><i class="cake-cherry two"></i><i class="cake-cherry three"></i></div>
+            <div class="cake-slice"></div><div class="cake-knife"></div>
+          </div>
+          <button type="button" id="cutCake" class="magic-button">Cut the birthday cake 🎂</button>
+          <p class="sub" id="cakeMessage" aria-live="polite">A little sweetness, saved just for you.</p>
+        </div>
         <button type="button" id="magicButton" class="magic-button">Sprinkle some birthday magic ✨</button>
       </section>
       <section id="letterBox" class="panel story-step hidden">
@@ -203,12 +231,12 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
         <div id="letter" class="letter"></div>
       </section>
       <section id="photosBox" class="panel story-step hidden">
-        <h2 class="section-title">Little moments · ಪುಟ್ಟ ನೆನಪುಗಳು</h2>
+        <h2 class="section-title">Subbakka · ಸುಬ್ಬಕ್ಕ</h2>
         <div id="photos" class="photo-grid"></div>
       </section>
       <section id="notesBox" class="panel story-step hidden">
         <div class="kicker">For any day you need one</div>
-        <h2 class="section-title">Five little notes, just for you</h2>
+        <h2 class="section-title">Three little notes, just for you</h2>
         <p class="sub">Choose an envelope whenever you need a smile, a little courage or a reminder.</p>
         <div id="notes" class="notes-grid"></div>
       </section>
@@ -286,7 +314,7 @@ function showGift(g){
   const letter=document.getElementById('letter'), lb=document.getElementById('letterBox');
   if(g.letter){letter.textContent=g.letter;lb.classList.remove('hidden')}
   if(g.photos?.length){const box=document.getElementById('photosBox'),grid=document.getElementById('photos');g.photos.forEach(p=>{const img=document.createElement('img');img.src=p.data;img.alt=p.caption||'A shared memory';grid.appendChild(img);});box.classList.remove('hidden')}
-  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.forEach((n,i)=>{const b=document.createElement('button');b.className='note-button';const icon=document.createElement('span');icon.className='note-icon';icon.textContent=['😊','❤️','🎶','🏔️','🌻'][i%5];const title=document.createElement('span');title.className='note-title';title.textContent=n.title;b.append(icon,title);b.innerHTML='<span class="envelope" aria-hidden="true"><span class="envelope-letter">✧</span><span class="envelope-flap"></span><span class="envelope-seal">♡</span></span><span class="note-title"></span>';b.querySelector('.note-title').textContent=n.title;b.addEventListener('click',()=>openNote(n,b));list.appendChild(b)});box.classList.remove('hidden')}
+  if(g.notes?.length){const box=document.getElementById('notesBox'),list=document.getElementById('notes');g.notes.slice(0,3).forEach((n,i)=>{const b=document.createElement('button');b.className='note-button';const icon=document.createElement('span');icon.className='note-icon';icon.textContent=['😊','❤️','🎶','🏔️','🌻'][i%5];const title=document.createElement('span');title.className='note-title';title.textContent=n.title;b.append(icon,title);b.innerHTML='<span class="envelope" aria-hidden="true"><span class="envelope-letter">✧</span><span class="envelope-flap"></span><span class="envelope-seal">♡</span></span><span class="note-title"></span>';b.querySelector('.note-title').textContent=n.title;b.addEventListener('click',()=>openNote(n,b));list.appendChild(b)});box.classList.remove('hidden')}
   document.getElementById('lock').classList.add('hidden');document.getElementById('content').classList.remove('hidden');
 }
 function openNote(n,button){
@@ -314,6 +342,17 @@ document.getElementById('lightCandles').addEventListener('click',()=>{
   document.getElementById('lightCandles').textContent='Your birthday wish is glowing ♡';
 });
 document.getElementById('magicButton').addEventListener('click',sprinkleFromButton);
+document.getElementById('cutCake').addEventListener('click',()=>{
+  const scene=document.getElementById('cakeScene');
+  if(scene.classList.contains('cut'))return;
+  scene.classList.add('cut');
+  document.getElementById('cakeMessage').textContent='A slice of happiness, just for you! Happy Birthday, Subbakka ♡';
+  const r=scene.getBoundingClientRect();
+  burstAt(r.left+r.width/2,r.top+r.height/2,30);
+  const button=document.getElementById('cutCake');
+  button.textContent='A sweet little birthday wish ♡';
+  button.disabled=true;
+});
 // A gentle heart appears when the reader taps the letter or a memory photo.
 document.addEventListener('click',e=>{
   if(e.target.closest('button,input,.note-modal'))return;
