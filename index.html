@@ -272,16 +272,17 @@ h1{font-size:clamp(34px,7.5vw,54px);line-height:1.14;margin:10px 0 14px}
 
 <script>
 const enc = new TextDecoder();
-// A brighter, gentle birthday instrumental made with Web Audio (no external file).
-// iPhone Safari starts audio on the first user tap, then it continues by default.
+// A continuous, slow and soothing ambient instrumental made with Web Audio (no external file).
+// iPhone Safari starts audio after the first user tap, then it loops gently.
 let audioCtx=null, musicOn=false, musicTimer=null, musicStep=0, masterGain=null;
 const musicToggle=document.getElementById('musicToggle');
-// A light, upbeat major-key melody with a soft arpeggiated accompaniment.
-const melody=[659.25,783.99,880,783.99,659.25,587.33,659.25,783.99,
-              698.46,880,987.77,880,783.99,698.46,659.25,587.33,
-              659.25,783.99,880,1046.5,987.77,880,783.99,659.25,
-              698.46,783.99,880,783.99,698.46,659.25,587.33,659.25];
-const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+// Warm, slowly changing major/minor-7 style harmonies; no busy beat or strong melody.
+const ambientChords=[
+  [261.63,329.63,392.00,493.88],  // Cmaj7
+  [220.00,261.63,329.63,392.00],  // Am7
+  [174.61,220.00,261.63,329.63],  // Fmaj7
+  [196.00,246.94,293.66,392.00]   // G6/ G
+];
 function tone(freq,when,duration,volume,type='sine'){
   if(!audioCtx||!masterGain)return;
   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
@@ -289,31 +290,37 @@ function tone(freq,when,duration,volume,type='sine'){
   gain.gain.setValueAtTime(0.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
   osc.connect(gain);gain.connect(masterGain);osc.start(when);osc.stop(when+duration+.025);
 }
+function ambientPad(freq,when,duration,volume){
+  if(!audioCtx||!masterGain)return;
+  const osc=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,when);
+  filter.type='lowpass';filter.frequency.setValueAtTime(900,when);filter.Q.value=.35;
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+1.8);
+  gain.gain.setValueAtTime(volume,when+duration-1.8);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(masterGain);osc.start(when);osc.stop(when+duration+.05);
+}
 function musicTick(){
   if(!musicOn||!audioCtx)return;
-  const now=audioCtx.currentTime+.025, i=musicStep%melody.length;
-  tone(melody[i],now,.34,.045,'triangle');
-  // Quiet bass pulse and soft chord notes give the tune a fuller, happier feel.
-  if(i%4===0){
-    const chord=chords[Math.floor(i/4)%chords.length];
-    tone(chord[0]/2,now,.72,.025,'sine');
-    chord.forEach((f,j)=>tone(f,now+.015+j*.018,.52,.009,'sine'));
-  }
-  if(i%2===1)tone(melody[i]*2,now+.09,.18,.008,'sine');
-  musicStep++;musicTimer=setTimeout(musicTick,390);
+  const now=audioCtx.currentTime+.04,chord=ambientChords[musicStep%ambientChords.length];
+  // Soft sustained layers overlap, creating a seamless floating ambience.
+  chord.forEach((f,i)=>ambientPad(f,now,8.2,[.024,.018,.014,.008][i]));
+  ambientPad(chord[0]/2,now,8.2,.018);
+  // A very faint high shimmer every other harmony.
+  if(musicStep%2===0)tone(chord[3]*2,now+2.1,2.8,.0035,'sine');
+  musicStep++;musicTimer=setTimeout(musicTick,6200);
 }
 async function startMusic(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(audioCtx.destination)}
     await audioCtx.resume();musicOn=true;
-    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(.34,audioCtx.currentTime,.65);
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(.22,audioCtx.currentTime,.9);
     clearTimeout(musicTimer);musicTick();musicToggle.textContent='♫ Music on';musicToggle.setAttribute('aria-pressed','true');musicToggle.setAttribute('aria-label','Turn birthday music off');
   }catch(e){musicToggle.textContent='♫ Music unavailable'}
 }
 function stopMusic(){
   musicOn=false;clearTimeout(musicTimer);
-  if(audioCtx&&masterGain){masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.18)}
+  if(audioCtx&&masterGain){masterGain.gain.cancelScheduledValues(audioCtx.currentTime);masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.35)}
   musicToggle.textContent='♫ Music off';musicToggle.setAttribute('aria-pressed','false');musicToggle.setAttribute('aria-label','Turn birthday music on');
 }
 function playChime(kind='sparkle'){
