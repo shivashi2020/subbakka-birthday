@@ -321,6 +321,15 @@ function musicTick(){
   });
   musicStep++;musicTimer=setTimeout(musicTick,phraseSeconds*1000);
 }
+async function prepareMusicAudio(){
+  // Warm up the audio context during the user's tap, but keep it silent
+  // until the password has been verified successfully.
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!audioCtx){audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=0;masterGain.connect(audioCtx.destination)}
+    await audioCtx.resume();
+  }catch(e){}
+}
 async function startMusic(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -457,9 +466,10 @@ document.addEventListener('click',e=>{
   }
 });
 openBtn.addEventListener('click',async()=>{
-  if(!musicOn) startMusic();
   errorBox.textContent='';
   if(!pass.value){errorBox.textContent='Please enter the password.';return}
+  // Prepare audio silently during the tap; music starts only after a valid unlock.
+  if(!musicOn) prepareMusicAudio();
   openBtn.disabled=true;openBtn.textContent='Unlocking…';
   try{
     const r=await fetch('./gift.enc',{cache:'no-store'});
@@ -467,6 +477,7 @@ openBtn.addEventListener('click',async()=>{
     const payload=await r.json();
     const gift=await decryptGift(pass.value,payload);
     showGift(gift);
+    if(!musicOn) startMusic();
   }catch(e){errorBox.textContent='That password did not open the surprise. Please check it and try again.'}
   finally{openBtn.disabled=false;openBtn.textContent='Unlock your surprise ♡'}
 });
